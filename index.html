@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>菲沃泰汽车业务 · 客户Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #F5F6F8;
+    color: #2C2C2A;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .container { max-width: 1600px; margin: 0 auto; padding: 16px 20px 40px; }
+
+  /* Header */
+  .header {
+    background: #fff;
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .header-left { display: flex; align-items: center; gap: 14px; }
+  .logo {
+    width: 38px; height: 38px;
+    background: linear-gradient(135deg, #0F6E56 0%, #1D9E75 100%);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: 600; font-size: 16px;
+  }
+  .header h1 { font-size: 17px; font-weight: 500; color: #2C2C2A; }
+  .header-sub { font-size: 12px; color: #888780; margin-top: 2px; }
+  .header-right { display: flex; align-items: center; gap: 16px; }
+  .filter-group { display: flex; align-items: center; gap: 8px; }
+  .filter-label { font-size: 12px; color: #5F5E5A; }
+  select, .update-time {
+    padding: 6px 10px;
+    border: 1px solid #D3D1C7;
+    border-radius: 6px;
+    background: #fff;
+    font-size: 12px;
+    color: #444441;
+    cursor: pointer;
+    outline: none;
+  }
+  select:hover { border-color: #0F6E56; }
+  .update-time { color: #888780; cursor: default; }
+
+  /* Section title */
+  .section-title {
+    font-size: 14px;
+    font-weight: 500;
+    color: #2C2C2A;
+    margin: 20px 0 12px;
+    padding-left: 8px;
+    border-left: 3px solid #0F6E56;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .section-title .desc { font-size: 12px; color: #888780; font-weight: 400; }
+
+  /* KPI cards */
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 8px;
+  }
+  .kpi-card {
+    background: #fff;
+    border-radius: 10px;
+    padding: 16px 18px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    position: relative;
+    overflow: hidden;
+  }
+  .kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px; height: 100%;
+  }
+  .kpi-card.blue::before { background: #185FA5; }
+  .kpi-card.green::before { background: #0F6E56; }
+  .kpi-card.amber::before { background: #BA7517; }
+  .kpi-card.coral::before { background: #D85A30; }
+  .kpi-label { font-size: 12px; color: #888780; margin-bottom: 6px; }
+  .kpi-value { font-size: 26px; font-weight: 500; color: #2C2C2A; }
+  .kpi-value .unit { font-size: 13px; color: #888780; font-weight: 400; margin-left: 4px; }
+  .kpi-trend { font-size: 11px; margin-top: 6px; }
+  .kpi-trend.up { color: #0F6E56; }
+  .kpi-trend.down { color: #A32D2D; }
+  .kpi-trend.neutral { color: #888780; }
+  .kpi-desc { font-size: 11px; color: #888780; margin-top: 4px; }
+
+  /* Charts grid */
+  .chart-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 8px;
+  }
+  .chart-card {
+    background: #fff;
+    border-radius: 10px;
+    padding: 14px 16px 8px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .chart-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: #2C2C2A;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .chart-title .tag {
+    font-size: 10px;
+    padding: 2px 6px;
+    background: #E1F5EE;
+    color: #0F6E56;
+    border-radius: 3px;
+    font-weight: 400;
+  }
+  .chart-body { width: 100%; height: 280px; }
+
+  /* Table */
+  .table-card {
+    background: #fff;
+    border-radius: 10px;
+    padding: 14px 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    margin-bottom: 8px;
+    overflow-x: auto;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  th {
+    text-align: left;
+    padding: 10px 8px;
+    background: #F1EFE8;
+    color: #444441;
+    font-weight: 500;
+    border-bottom: 1px solid #D3D1C7;
+    white-space: nowrap;
+  }
+  td {
+    padding: 10px 8px;
+    border-bottom: 1px solid #F1EFE8;
+    color: #444441;
+    vertical-align: top;
+  }
+  tr:hover td { background: #FAFBFC; }
+  .customer-name { font-weight: 500; color: #2C2C2A; }
+  .tag-blue, .tag-green, .tag-amber, .tag-coral, .tag-gray, .tag-purple {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-size: 11px;
+    margin-right: 4px;
+  }
+  .tag-blue { background: #E6F1FB; color: #185FA5; }
+  .tag-green { background: #E1F5EE; color: #0F6E56; }
+  .tag-amber { background: #FAEEDA; color: #854F0B; }
+  .tag-coral { background: #FAECE7; color: #993C1D; }
+  .tag-gray { background: #F1EFE8; color: #5F5E5A; }
+  .tag-purple { background: #EEEDFE; color: #534AB7; }
+
+  /* Share bar (inline progress) */
+  .share-bar {
+    display: inline-block;
+    width: 60px;
+    height: 6px;
+    background: #F1EFE8;
+    border-radius: 3px;
+    vertical-align: middle;
+    margin-right: 6px;
+    position: relative;
+    overflow: hidden;
+  }
+  .share-bar-fill {
+    height: 100%;
+    background: #0F6E56;
+    border-radius: 3px;
+  }
+  .share-bar-fill.high { background: #0F6E56; }
+  .share-bar-fill.mid { background: #BA7517; }
+  .share-bar-fill.low { background: #D85A30; }
+
+  /* Two column layout */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  /* Three column layout */
+  .three-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 8px;
+  }
+
+  /* Customer target list */
+  .cust-list { display: flex; flex-direction: column; gap: 8px; }
+  .cust-item {
+    display: flex;
+    align-items: center;
+    padding: 10px 12px;
+    background: #FAFBFC;
+    border-left: 3px solid #0F6E56;
+    border-radius: 4px;
+    gap: 12px;
+  }
+  .cust-priority {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+  .cust-priority.high { background: #FCEBEB; color: #A32D2D; }
+  .cust-priority.mid { background: #FAEEDA; color: #854F0B; }
+  .cust-priority.low { background: #E1F5EE; color: #0F6E56; }
+  .cust-content { flex: 1; min-width: 0; }
+  .cust-name { font-weight: 500; color: #2C2C2A; font-size: 12.5px; }
+  .cust-detail { font-size: 11px; color: #888780; margin-top: 2px; }
+  .cust-value {
+    font-size: 11.5px;
+    color: #0F6E56;
+    font-weight: 500;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  /* Sales lead cards */
+  .lead-list { display: flex; flex-direction: column; gap: 8px; }
+  .lead-item {
+    padding: 10px 12px;
+    background: #FAFBFC;
+    border-radius: 6px;
+    border-left: 3px solid #534AB7;
+  }
+  .lead-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+  }
+  .lead-source { font-weight: 500; color: #2C2C2A; font-size: 12.5px; }
+  .lead-stage {
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-weight: 400;
+  }
+  .lead-stage.discovery { background: #EEEDFE; color: #534AB7; }
+  .lead-stage.qualified { background: #E6F1FB; color: #185FA5; }
+  .lead-stage.proposal { background: #FAEEDA; color: #854F0B; }
+  .lead-stage.closing { background: #E1F5EE; color: #0F6E56; }
+  .lead-detail { font-size: 11px; color: #888780; line-height: 1.5; }
+  .lead-meta { margin-top: 6px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .lead-meta-item {
+    font-size: 10px;
+    color: #5F5E5A;
+    background: #fff;
+    padding: 2px 6px;
+    border-radius: 3px;
+    border: 1px solid #F1EFE8;
+  }
+
+  /* Timeline */
+  .timeline {
+    position: relative;
+    padding-left: 20px;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 6px; top: 6px;
+    width: 1px; height: calc(100% - 12px);
+    background: #D3D1C7;
+  }
+  .timeline-item {
+    position: relative;
+    padding: 6px 0 14px 18px;
+  }
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -16px; top: 10px;
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    background: #0F6E56;
+    border: 2px solid #fff;
+  }
+  .timeline-item.warn::before { background: #D85A30; }
+  .timeline-item.info::before { background: #185FA5; }
+  .timeline-date { font-size: 11px; color: #888780; margin-bottom: 2px; }
+  .timeline-content { font-size: 12px; color: #2C2C2A; }
+  .timeline-tag { font-size: 10px; padding: 1px 5px; border-radius: 3px; margin-left: 6px; }
+
+  /* Footer */
+  .footer {
+    margin-top: 24px;
+    padding: 14px 20px;
+    text-align: center;
+    font-size: 11px;
+    color: #888780;
+    background: #fff;
+    border-radius: 10px;
+  }
+
+  /* Maturity pill */
+  .maturity {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 11px;
+  }
+  .maturity.mass { background: #E1F5EE; color: #0F6E56; }
+  .maturity.small { background: #E6F1FB; color: #185FA5; }
+  .maturity.sample { background: #FAEEDA; color: #854F0B; }
+  .maturity.cert { background: #EEEDFE; color: #534AB7; }
+  .maturity.none { background: #FAECE7; color: #993C1D; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-left">
+      <div class="logo">FT</div>
+      <div>
+        <h1>菲沃泰汽车业务 · 客户Dashboard</h1>
+        <div class="header-sub">Customer Intelligence Dashboard · 整车厂 + Tier1 全范围</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="filter-group">
+        <span class="filter-label">客户类型：</span>
+        <select id="customerTypeFilter">
+          <option value="all">全部客户</option>
+          <option value="oem">整车厂 (OEM)</option>
+          <option value="tier1">Tier1 供应商</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <span class="filter-label">客户分层：</span>
+        <select id="tierFilter">
+          <option value="all">全部分层</option>
+          <option value="a">A类（战略）</option>
+          <option value="b">B类（重点）</option>
+          <option value="c">C类（一般）</option>
+          <option value="d">D类（潜在）</option>
+        </select>
+      </div>
+      <div class="update-time">数据更新：2025-07-15</div>
+    </div>
+  </div>
+
+  <!-- KPI -->
+  <div class="section-title">
+    核心指标 <span class="desc">客户全景概览</span>
+  </div>
+  <div class="kpi-row">
+    <div class="kpi-card green">
+      <div class="kpi-label">跟踪客户总数</div>
+      <div class="kpi-value">24<span class="unit">家</span></div>
+      <div class="kpi-trend up">↑ 较上期新增3家</div>
+      <div class="kpi-desc">整车厂 12 / Tier1 12</div>
+    </div>
+    <div class="kpi-card blue">
+      <div class="kpi-label">已合作客户数</div>
+      <div class="kpi-value">15<span class="unit">家</span></div>
+      <div class="kpi-trend up">↑ 新增2家量产客户</div>
+      <div class="kpi-desc">量产8 / 小批量4 / 认证3</div>
+    </div>
+    <div class="kpi-card amber">
+      <div class="kpi-label">菲沃泰平均份额</div>
+      <div class="kpi-value">18<span class="unit">%</span></div>
+      <div class="kpi-trend up">↑ 较上期 +2.3pp</div>
+      <div class="kpi-desc">目标：30%</div>
+    </div>
+    <div class="kpi-card coral">
+      <div class="kpi-label">客户年出货总量</div>
+      <div class="kpi-value">4,820<span class="unit">万件</span></div>
+      <div class="kpi-trend up">↑ 同比 +12%</div>
+      <div class="kpi-desc">覆盖三电/智驾/座舱/传感器</div>
+    </div>
+  </div>
+
+  <!-- Customer Distribution -->
+  <div class="section-title">
+    客户分布 <span class="desc">按应用产品与客户分层</span>
+  </div>
+  <div class="chart-grid-2">
+    <div class="chart-card">
+      <div class="chart-title">客户应用产品分布 <span class="tag">2025 H1</span></div>
+      <div id="chart-product" class="chart-body"></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">客户分层分布 <span class="tag">ABCD 分层</span></div>
+      <div id="chart-tier" class="chart-body"></div>
+    </div>
+  </div>
+
+  <!-- Penetration Analysis -->
+  <div class="section-title">
+    渗透率分析 <span class="desc">菲沃泰份额分布</span>
+  </div>
+  <div class="chart-card">
+    <div class="chart-title">菲沃泰份额 TOP10 客户 <span class="tag">单位：%</span></div>
+    <div id="chart-share-top" class="chart-body" style="height: 340px;"></div>
+  </div>
+
+  <!-- Price Analysis -->
+  <div class="section-title">
+    价格分析 <span class="desc">单价与份额关系</span>
+  </div>
+  <div class="chart-card">
+    <div class="chart-title">单价 vs 份额散点图 <span class="tag">单价:元/件 vs 份额:%</span></div>
+    <div id="chart-scatter" class="chart-body" style="height: 340px;"></div>
+  </div>
+
+  <!-- Customer Comparison Table -->
+  <div class="section-title">
+    客户全景对比表 <span class="desc">销售记录字段 + 补充字段</span>
+  </div>
+  <div class="table-card">
+    <table id="customerTable">
+      <thead>
+        <tr>
+          <th>客户</th>
+          <th>类型</th>
+          <th>分层</th>
+          <th>应用产品</th>
+          <th>应用点</th>
+          <th>年出货量</th>
+          <th>客户市场份额</th>
+          <th>现有供应商</th>
+          <th>菲沃泰膜层</th>
+          <th>菲沃泰单价</th>
+          <th>菲沃泰份额</th>
+          <th>技术成熟度</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="customer-name">比亚迪</td>
+          <td><span class="tag-blue">OEM</span></td>
+          <td><span class="tag-green">A</span></td>
+          <td>三电控制器</td>
+          <td>PCBA 防潮</td>
+          <td>1,200万件</td>
+          <td>22%</td>
+          <td>P2i / 菲沃泰</td>
+          <td>FN-200</td>
+          <td>¥0.85/件</td>
+          <td><span class="share-bar"><span class="share-bar-fill low" style="width:15%"></span></span>15%</td>
+          <td><span class="maturity small">小批量</span></td>
+        </tr>
+        <tr>
+          <td class="customer-name">蔚来</td>
+          <td><span class="tag-blue">OEM</span></td>
+          <td><span class="tag-green">A</span></td>
+          <td>车载电子</td>
+          <td>域控制器防护</td>
+          <td>320万件</td>
+          <td>6%</td>
+          <td>汉高</td>
+          <td>FN-100</td>
+          <td>¥0.92/件</td>
+          <td><span class="share-bar"><span class="share-bar-fill low" style="width:8%"></span></span>8%</td>
+          <td><span class="maturity sample">样品</span></td>
+        </tr>
+        <tr>
+          <td class="customer-name">理想</td>
+          <td><span class="tag-blue">OEM</span></td>
+          <td><span class="tag-green">A</span></td>
+          <td>智驾域控</td>
+          <td>主板防潮</td>
+          <td>280万件</td>
+          <td>5%</td>
+          <td>道康宁</td>
+          <td>FN-200</td>
+          <td>¥0.95/件</td>
+          <td><span class="share-bar"><span class="share-bar-fill low" style="width:5%"></span></span>5%</td>
+          <td><span class="maturity sample">样品</span></td>
+        </tr>
+        <tr>
+          <td class="customer-name">小鹏</td>
+          <td><span class="tag-blue">OEM</span></td>
+          <td><span class="tag-amber">B</span></td>
+          <td>智能座舱</td>
+          <td>车载屏防护</td>
+          <td>180万件</td>
+          <td>3%</td>
+          <td>HZO</td>
+          <td>FN-100</td>
+          <td>¥0.88/件</td>
+          <td><span class="share-bar"><span class="share-bar-fill low" style="width:0%"></span></span>0%</td>
+          <td><span class="maturity cert">认证中</span></td>
+        </tr>
+        <tr>
+          <td class="customer-name">吉利</td>
+          <td><span class="tag-blue">OEM</span></td>
+          <td><span class="tag-green">A</span></td>
+          <td>整车电子平台</td>
+          <td>多点位防护</td>
+          <td>680万件</td>
+          <td>11%</td>
+          <td>汉高 / 菲沃泰</td>
+          <td>FN-200</td>
+          <td>¥0.82/件</td>
+          <td><span class="share-bar"><span class="share-bar-fill mid" style="width:32%"></span></span>32%</td>
+          <td><span class="maturity mass">量产</span></td>
+        </tr>
+        <tr>
+          <td class="customer-name">长城</td>
+          <td><span class="tag-blue">OEM</span></td>
+          <td><span class="tag-amber">B</span></td>
+          <td>整车电子平台</td>
+          <td>ECU 防护</td>
+          <td>420万件</td>
+          <td>7%</td>
+          <td>艾伦塔斯</td>
+          <td>FN-100</td>
+          <td>¥0.80/件</td>
+          <td><span class="share-bar"><span class="share-bar-fill low" style="width:3%"></span></span>3%</td>
+          <td><span class="maturity cert">认证中</span></td>
+        </tr>
+        <tr>
+          <td class="customer-name">博世</td>
+          <td><span class="tag-purple">Tier1</span></td>
+          <td><span class="tag-green">A</span></td>
+          <td>ECU / 传感器</td>
+          <td>控制板防潮</td>
+          <td>980万件</td>
+          <td>18%</td>
+          <td>汉高 / 道康宁</td>
+          <td>FN-200</td>
+          <td>¥0.90/件</td>
+          <td><span class="share-bar"><span class="share-bar-fill low" style="width:12%"></span></span>12%</td>
+          <td><span class="maturity small">小批量</span></td>
+        </tr>
+        <tr>
+          <td class="customer-name">大陆</td>
+          <td><span class="tag-purple">Tier1</span></td>
+          <td><span class="tag-green">A</span></td>
+          <td>ADAS 域控</td>
+          <td>主板防护</td>
+          <td>360万件</td>
+          <td>7%</td>
+          <td>道康宁</td>
+          <td>FN-200</td>
+          <td>¥0.93/件</td>
+          <td><span class="share-bar"><span class="share-bar-fill low" style="width:6%"></span></span>6%</td>
+          <td><span class="maturity sample">样品</span></td>
+        </tr>
+        <tr>
+          <td class="customer-name">联合电子</td>
+          <td><span class="tag-purple">Tier1</span></td>
+          <td><span class="tag-amber">B</span></td>
+          <td>ECU</td>
+          <td>控制板防护</td>
+          <td>520万件</td>
+          <td>9%</td>
+          <td>艾伦塔斯</td>
+          <td>FN-100</td>
+          <td>¥0.78/件</td>
+          <td><span class="share-bar"><span class="share-bar-fill mid" style="width:28%"></span></span>28%</td>
+          <td><span class="maturity mass">量产</span></td>
+        </tr>
+        <tr>
+          <td class="customer-name">法雷奥</td>
+          <td><span class="tag-purple">Tier1</span></td>
+          <td><span class="tag-amber">B</span></td>
+          <td>车载传感器</td>
+          <td>传感器防护</td>
+          <td>240万件</td>
+          <td>4%</td>
+          <td>艾伦塔斯</td>
+          <td>FN-100</td>
+          <td>¥0.85/件</td>
+          <td><span class="share-bar"><span class="share-bar-fill mid" style="width:22%"></span></span>22%</td>
+          <td><span class="maturity mass">量产</span></td>
+        </tr>
+        <tr>
+          <td class="customer-name">华为汽车</td>
+          <td><span class="tag-blue">OEM</span></td>
+          <td><span class="tag-green">A</span></td>
+          <td>智能座舱</td>
+          <td>域控防护</td>
+          <td>160万件</td>
+          <td>3%</td>
+          <td>菲沃泰</td>
+          <td>FN-200</td>
+          <td>¥0.88/件</td>
+          <td><span class="share-bar"><span class="share-bar-fill high" style="width:65%"></span></span>65%</td>
+          <td><span class="maturity mass">量产</span></td>
+        </tr>
+        <tr>
+          <td class="customer-name">宁德时代</td>
+          <td><span class="tag-purple">Tier1</span></td>
+          <td><span class="tag-green">A</span></td>
+          <td>BMS</td>
+          <td>电池管理板</td>
+          <td>440万件</td>
+          <td>8%</td>
+          <td>菲沃泰</td>
+          <td>FN-200</td>
+          <td>¥0.86/件</td>
+          <td><span class="share-bar"><span class="share-bar-fill high" style="width:58%"></span></span>58%</td>
+          <td><span class="maturity mass">量产</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Tech Maturity -->
+  <div class="section-title">
+    技术成熟度 <span class="desc">合作阶段分布与量产时间表</span>
+  </div>
+  <div class="chart-grid-2">
+    <div class="chart-card">
+      <div class="chart-title">技术成熟度分布 <span class="tag">客户数</span></div>
+      <div id="chart-maturity" class="chart-body"></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">待量产项目时间表 <span class="tag">2025 H2</span></div>
+      <div id="chart-roadmap" class="chart-body"></div>
+    </div>
+  </div>
+
+  <!-- Customer Dynamics -->
+  <div class="section-title">
+    客户动态 <span class="desc">动态监测与预警</span>
+  </div>
+  <div class="table-card">
+    <div class="chart-title" style="margin-bottom:12px;">客户动态监测时间轴 <span class="tag">近3个月</span></div>
+    <div class="timeline">
+      <div class="timeline-item warn">
+        <div class="timeline-date">2025-07-12</div>
+        <div class="timeline-content">比亚迪三电项目要求降价 5%，谈判中<span class="timeline-tag tag-coral">价格风险</span></div>
+      </div>
+      <div class="timeline-item info">
+        <div class="timeline-date">2025-07-05</div>
+        <div class="timeline-content">蔚来样品测试通过，进入认证阶段<span class="timeline-tag tag-blue">项目进展</span></div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-date">2025-06-28</div>
+        <div class="timeline-content">吉利新增车型平台纳入菲沃泰供应商名单<span class="timeline-tag tag-green">份额提升</span></div>
+      </div>
+      <div class="timeline-item warn">
+        <div class="timeline-date">2025-06-20</div>
+        <div class="timeline-content">博世要求Q3完成扩量评审，否则份额下调<span class="timeline-tag tag-coral">交付风险</span></div>
+      </div>
+      <div class="timeline-item info">
+        <div class="timeline-date">2025-06-15</div>
+        <div class="timeline-content">长城招标进入最后一轮，技术评分领先<span class="timeline-tag tag-blue">项目进展</span></div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-date">2025-05-30</div>
+        <div class="timeline-content">联合电子量产订单 +15%，年采购金额上调<span class="timeline-tag tag-green">订单增长</span></div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-date">2025-05-18</div>
+        <div class="timeline-content">宁德时代新BMS项目立项，菲沃泰为首选供应商<span class="timeline-tag tag-green">份额提升</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sales Leads removed per user request -->
+
+  <div class="footer">
+    菲沃泰汽车业务组 · 客户Dashboard v1.1 | 数据更新频率：基础信息季度 / 份额价格月度 / 动态行动周度 | 数据为示例，待接入真实数据源
+  </div>
+
+</div>
+
+<script>
+const productChart = echarts.init(document.getElementById('chart-product'));
+const tierChart = echarts.init(document.getElementById('chart-tier'));
+const shareTopChart = echarts.init(document.getElementById('chart-share-top'));
+const scatterChart = echarts.init(document.getElementById('chart-scatter'));
+const maturityChart = echarts.init(document.getElementById('chart-maturity'));
+const roadmapChart = echarts.init(document.getElementById('chart-roadmap'));
+
+// Product distribution pie
+productChart.setOption({
+  tooltip: { trigger: 'item', formatter: '{b}: {c}家 ({d}%)' },
+  legend: {
+    orient: 'vertical',
+    right: 10,
+    top: 'center',
+    textStyle: { fontSize: 11, color: '#444441' }
+  },
+  color: ['#0F6E56', '#185FA5', '#534AB7', '#BA7517', '#D85A30', '#993556'],
+  series: [{
+    type: 'pie',
+    radius: ['45%', '70%'],
+    center: ['38%', '50%'],
+    avoidLabelOverlap: true,
+    itemStyle: { borderColor: '#fff', borderWidth: 2 },
+    label: {
+      show: true,
+      formatter: '{b}\n{c}家',
+      fontSize: 11,
+      color: '#444441'
+    },
+    emphasis: {
+      label: { show: true, fontSize: 13, fontWeight: 'bold' }
+    },
+    data: [
+      { value: 8, name: '三电控制器' },
+      { value: 6, name: '智驾域控' },
+      { value: 5, name: '智能座舱' },
+      { value: 3, name: '车载传感器' },
+      { value: 1, name: 'ECU' },
+      { value: 1, name: 'BMS' }
+    ]
+  }]
+});
+
+// Tier distribution bar
+tierChart.setOption({
+  tooltip: { trigger: 'axis', formatter: '{b}: {c}家' },
+  grid: { left: 50, right: 30, top: 30, bottom: 30 },
+  color: ['#0F6E56'],
+  xAxis: {
+    type: 'category',
+    data: ['A类(战略)', 'B类(重点)', 'C类(一般)', 'D类(潜在)'],
+    axisLine: { lineStyle: { color: '#D3D1C7' } },
+    axisLabel: { color: '#888780', fontSize: 11 }
+  },
+  yAxis: {
+    type: 'value',
+    name: '客户数',
+    nameTextStyle: { color: '#888780', fontSize: 11 },
+    axisLine: { show: false },
+    splitLine: { lineStyle: { color: '#F1EFE8' } },
+    axisLabel: { color: '#888780', fontSize: 11 }
+  },
+  series: [{
+    type: 'bar',
+    data: [
+      { value: 12, itemStyle: { color: '#0F6E56' } },
+      { value: 8, itemStyle: { color: '#185FA5' } },
+      { value: 3, itemStyle: { color: '#BA7517' } },
+      { value: 1, itemStyle: { color: '#D85A30' } }
+    ],
+    barWidth: 36,
+    label: { show: true, position: 'top', color: '#444441', fontSize: 11 }
+  }]
+});
+
+// Share TOP10
+shareTopChart.setOption({
+  tooltip: { trigger: 'axis', formatter: '{b}: {c}%' },
+  grid: { left: 90, right: 30, top: 20, bottom: 30 },
+  color: ['#0F6E56'],
+  xAxis: {
+    type: 'value',
+    max: 70,
+    axisLine: { show: false },
+    splitLine: { lineStyle: { color: '#F1EFE8' } },
+    axisLabel: { color: '#888780', fontSize: 11, formatter: '{value}%' }
+  },
+  yAxis: {
+    type: 'category',
+    data: ['小鹏', '长城', '大陆', '理想', '蔚来', '博世', '比亚迪', '联合电子', '法雷奥', '宁德时代', '华为汽车'],
+    axisLine: { show: false },
+    axisTick: { show: false },
+    axisLabel: { color: '#444441', fontSize: 11 }
+  },
+  series: [{
+    type: 'bar',
+    data: [
+      { value: 0, itemStyle: { color: '#D85A30' } },
+      { value: 3, itemStyle: { color: '#D85A30' } },
+      { value: 6, itemStyle: { color: '#BA7517' } },
+      { value: 5, itemStyle: { color: '#BA7517' } },
+      { value: 8, itemStyle: { color: '#BA7517' } },
+      { value: 12, itemStyle: { color: '#185FA5' } },
+      { value: 15, itemStyle: { color: '#185FA5' } },
+      { value: 28, itemStyle: { color: '#0F6E56' } },
+      { value: 22, itemStyle: { color: '#0F6E56' } },
+      { value: 58, itemStyle: { color: '#0F6E56' } },
+      { value: 65, itemStyle: { color: '#0F6E56' } }
+    ],
+    barWidth: 14,
+    label: { show: true, position: 'right', color: '#444441', fontSize: 11, formatter: '{c}%' }
+  }]
+});
+
+// Uplift TOP10 - removed per user request
+
+// Scatter: price vs share
+scatterChart.setOption({
+  tooltip: {
+    trigger: 'item',
+    formatter: function(p) {
+      return p.data[2] + '<br/>单价: ¥' + p.data[0] + '/件<br/>份额: ' + p.data[1] + '%';
+    }
+  },
+  grid: { left: 50, right: 30, top: 30, bottom: 40 },
+  color: ['#0F6E56'],
+  xAxis: {
+    type: 'value',
+    name: '单价(元/件)',
+    nameLocation: 'middle',
+    nameGap: 25,
+    min: 0.7,
+    max: 1.0,
+    nameTextStyle: { color: '#888780', fontSize: 11 },
+    axisLine: { show: false },
+    splitLine: { lineStyle: { color: '#F1EFE8' } },
+    axisLabel: { color: '#888780', fontSize: 11 }
+  },
+  yAxis: {
+    type: 'value',
+    name: '份额(%)',
+    nameTextStyle: { color: '#888780', fontSize: 11 },
+    axisLine: { show: false },
+    splitLine: { lineStyle: { color: '#F1EFE8' } },
+    axisLabel: { color: '#888780', fontSize: 11 }
+  },
+  series: [{
+    type: 'scatter',
+    symbolSize: function(data) { return Math.sqrt(data[1]) * 6 + 8; },
+    data: [
+      [0.85, 15, '比亚迪'],
+      [0.92, 8, '蔚来'],
+      [0.95, 5, '理想'],
+      [0.88, 0, '小鹏'],
+      [0.82, 32, '吉利'],
+      [0.80, 3, '长城'],
+      [0.90, 12, '博世'],
+      [0.93, 6, '大陆'],
+      [0.78, 28, '联合电子'],
+      [0.85, 22, '法雷奥'],
+      [0.88, 65, '华为汽车'],
+      [0.86, 58, '宁德时代']
+    ],
+    label: {
+      show: true,
+      position: 'top',
+      formatter: function(p) { return p.data[2]; },
+      color: '#444441',
+      fontSize: 10
+    },
+    itemStyle: {
+      color: function(p) {
+        const share = p.data[1];
+        if (share >= 30) return '#0F6E56';
+        if (share >= 10) return '#185FA5';
+        if (share > 0) return '#BA7517';
+        return '#D85A30';
+      },
+      opacity: 0.75
+    }
+  }]
+});
+
+// Price comparison - removed per user request
+
+// Maturity distribution
+maturityChart.setOption({
+  tooltip: { trigger: 'item', formatter: '{b}: {c}家 ({d}%)' },
+  legend: {
+    orient: 'vertical',
+    right: 10,
+    top: 'center',
+    textStyle: { fontSize: 11, color: '#444441' }
+  },
+  color: ['#0F6E56', '#185FA5', '#BA7517', '#534AB7', '#D85A30'],
+  series: [{
+    type: 'pie',
+    radius: ['45%', '70%'],
+    center: ['38%', '50%'],
+    avoidLabelOverlap: true,
+    itemStyle: { borderColor: '#fff', borderWidth: 2 },
+    label: {
+      show: true,
+      formatter: '{b}\n{c}家',
+      fontSize: 11,
+      color: '#444441'
+    },
+    emphasis: {
+      label: { show: true, fontSize: 13, fontWeight: 'bold' }
+    },
+    data: [
+      { value: 8, name: '量产' },
+      { value: 4, name: '小批量' },
+      { value: 5, name: '样品' },
+      { value: 5, name: '认证中' },
+      { value: 2, name: '未启动' }
+    ]
+  }]
+});
+
+// Roadmap chart (Gantt-like)
+roadmapChart.setOption({
+  tooltip: {
+    trigger: 'item',
+    formatter: function(p) {
+      return p.data.name + '<br/>阶段: ' + p.data.stage + '<br/>预计量产: ' + p.data.value[1];
+    }
+  },
+  grid: { left: 100, right: 30, top: 20, bottom: 30 },
+  color: ['#0F6E56'],
+  xAxis: {
+    type: 'time',
+    axisLine: { show: false },
+    splitLine: { lineStyle: { color: '#F1EFE8' } },
+    axisLabel: { color: '#888780', fontSize: 10 }
+  },
+  yAxis: {
+    type: 'category',
+    data: ['蔚来域控', '长城平台', '理想智驾', '博世扩量', '比亚迪扩量'],
+    axisLine: { show: false },
+    axisTick: { show: false },
+    axisLabel: { color: '#444441', fontSize: 11 }
+  },
+  series: [{
+    type: 'custom',
+    renderItem: function(params, api) {
+      const category = api.value(0);
+      const start = api.coord([api.value(1), category]);
+      const end = api.coord([api.value(2), category]);
+      const height = api.size([0, 1])[1] * 0.4;
+      return {
+        type: 'rect',
+        shape: {
+          x: start[0],
+          y: start[1] - height / 2,
+          width: end[0] - start[0],
+          height: height
+        },
+        style: {
+          fill: api.visual('color'),
+          stroke: '#fff',
+          lineWidth: 1
+        }
+      };
+    },
+    encode: {
+      x: [1, 2],
+      y: 0
+    },
+    data: [
+      { name: '蔚来域控', stage: '认证', value: [0, '2025-07-01', '2025-09-30'] },
+      { name: '长城平台', stage: '认证', value: [1, '2025-07-01', '2025-10-31'] },
+      { name: '理想智驾', stage: '样品', value: [2, '2025-08-01', '2025-12-31'] },
+      { name: '博世扩量', stage: '小批量', value: [3, '2025-07-01', '2025-08-31'] },
+      { name: '比亚迪扩量', stage: '小批量', value: [4, '2025-07-01', '2025-09-30'] }
+    ],
+    itemStyle: { color: '#0F6E56' }
+  }]
+});
+
+// Responsive
+window.addEventListener('resize', () => {
+  productChart.resize();
+  tierChart.resize();
+  shareTopChart.resize();
+  scatterChart.resize();
+  maturityChart.resize();
+  roadmapChart.resize();
+});
+
+// Filter interaction
+document.getElementById('customerTypeFilter').addEventListener('change', function(e) {
+  const val = e.target.value;
+  const rows = document.querySelectorAll('#customerTable tbody tr');
+  rows.forEach(row => {
+    const typeCell = row.cells[1].textContent.trim();
+    if (val === 'all') {
+      row.style.opacity = '1';
+    } else if (val === 'oem' && typeCell.indexOf('OEM') >= 0) {
+      row.style.opacity = '1';
+    } else if (val === 'tier1' && typeCell.indexOf('Tier1') >= 0) {
+      row.style.opacity = '1';
+    } else {
+      row.style.opacity = '0.3';
+    }
+  });
+});
+
+document.getElementById('tierFilter').addEventListener('change', function(e) {
+  const val = e.target.value;
+  const rows = document.querySelectorAll('#customerTable tbody tr');
+  rows.forEach(row => {
+    const tierCell = row.cells[2].textContent.trim();
+    if (val === 'all') {
+      row.style.opacity = '1';
+    } else if (tierCell.toUpperCase().indexOf(val.toUpperCase()) >= 0) {
+      row.style.opacity = '1';
+    } else {
+      row.style.opacity = '0.3';
+    }
+  });
+});
+</script>
+</body>
+</html>
